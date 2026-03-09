@@ -13,14 +13,14 @@ A comprehensive REST API for managing employee information in an organization us
 - ✅ **Search Functionality** - Search employees by name
 - ✅ **Soft Delete** - Deactivate employees without removing data
 - ✅ **DTOs** - Data Transfer Objects for request/response handling
-- ✅ **In-Memory H2 Database** - For testing and development
+- ✅ **MySQL Database** - Persistent storage for production-ready applications
 
 ## Technology Stack
 
 - **Java 17**
 - **Spring Boot 3.2.3**
 - **Spring Data JPA**
-- **H2 Database**
+- **MySQL 8.0+**
 - **Maven**
 - **Lombok**
 - **Jakarta Validation**
@@ -45,8 +45,9 @@ src/main/java/com/employee/management/
 │   ├── ResourceNotFoundException.java
 │   ├── DuplicateEmailException.java
 │   └── InvalidInputException.java
-└── handler/
-    └── GlobalExceptionHandler.java      # Global Exception Handler
+├── handler/
+│   └── GlobalExceptionHandler.java      # Global Exception Handler
+└── config/                            # Configuration classes (if any)
 ```
 
 ## Setup & Installation
@@ -54,6 +55,22 @@ src/main/java/com/employee/management/
 ### Prerequisites
 - Java 17 or higher
 - Maven 3.8.1 or higher
+- MySQL Server 8.0 or higher
+
+### Database Setup
+
+1. **Create Database:**
+   ```sql
+   CREATE DATABASE employee_management;
+   ```
+
+2. **Configure Credentials:**
+   Update `src/main/resources/application.properties` with your MySQL credentials:
+   ```properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/employee_management
+   spring.datasource.username=your_username
+   spring.datasource.password=your_password
+   ```
 
 ### Build the Project
 
@@ -69,13 +86,11 @@ mvn spring-boot:run
 
 The application will start on `http://localhost:8080/api`
 
-H2 Database Console: `http://localhost:8080/api/h2-console`
-
 ## API Endpoints
 
 ### 1. Create Employee
 ```http
-POST /api/v1/employees
+POST /api/employees
 Content-Type: application/json
 
 {
@@ -89,17 +104,17 @@ Content-Type: application/json
 
 ### 2. Get All Employees (with Pagination & Sorting)
 ```http
-GET /api/v1/employees?page=0&size=10&sortBy=salary&order=desc
+GET /api/employees?page=0&size=10&sortBy=salary&order=desc
 ```
 
 ### 3. Get Employee by ID
 ```http
-GET /api/v1/employees/1
+GET /api/employees/1
 ```
 
 ### 4. Update Employee
 ```http
-PUT /api/v1/employees/1
+PUT /api/employees/1
 Content-Type: application/json
 
 {
@@ -113,37 +128,37 @@ Content-Type: application/json
 
 ### 5. Delete Employee
 ```http
-DELETE /api/v1/employees/1
+DELETE /api/employees/1
 ```
 
 ### 6. Soft Delete (Deactivate) Employee
 ```http
-PATCH /api/v1/employees/1/deactivate
+PATCH /api/employees/1/deactivate
 ```
 
 ### 7. Filter by Department
 ```http
-GET /api/v1/employees/filter/department?department=IT&page=0&size=10&sortBy=name&order=asc
+GET /api/employees/filter/department?department=IT&page=0&size=10&sortBy=name&order=asc
 ```
 
 ### 8. Filter by Designation
 ```http
-GET /api/v1/employees/filter/designation?designation=Manager&page=0&size=10&sortBy=salary&order=desc
+GET /api/employees/filter/designation?designation=Manager&page=0&size=10&sortBy=salary&order=desc
 ```
 
 ### 9. Search by Name
 ```http
-GET /api/v1/employees/search?name=John&page=0&size=10&sortBy=name&order=asc
+GET /api/employees/search?name=John&page=0&size=10&sortBy=name&order=asc
 ```
 
 ### 10. Filter by Salary Range
 ```http
-GET /api/v1/employees/filter/salary?minSalary=50000&maxSalary=80000&page=0&size=10&sortBy=salary&order=desc
+GET /api/employees/filter/salary?minSalary=50000&maxSalary=80000&page=0&size=10&sortBy=salary&order=desc
 ```
 
 ### 11. Get Active Employees
 ```http
-GET /api/v1/employees/active?page=0&size=10&sortBy=name&order=asc
+GET /api/employees/active?page=0&size=10&sortBy=name&order=asc
 ```
 
 ## Entity Validation Constraints
@@ -182,7 +197,7 @@ The `Employee` entity includes comprehensive validation:
   "status": 400,
   "message": "Validation failed",
   "timestamp": "2024-03-06 15:30:45",
-  "path": "/api/v1/employees",
+  "path": "/api/employees",
   "fieldErrors": {
     "email": "Email should be valid",
     "name": "Employee name cannot be blank"
@@ -204,7 +219,7 @@ The `Employee` entity includes comprehensive validation:
 
 ```bash
 # Create Employee
-curl -X POST http://localhost:8080/api/v1/employees \
+curl -X POST http://localhost:8080/api/employees \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Alice Johnson",
@@ -215,13 +230,13 @@ curl -X POST http://localhost:8080/api/v1/employees \
   }'
 
 # Get all employees with pagination
-curl 'http://localhost:8080/api/v1/employees?page=0&size=5&sortBy=salary&order=desc'
+curl 'http://localhost:8080/api/employees?page=0&size=5&sortBy=salary&order=desc'
 
 # Search by name
-curl 'http://localhost:8080/api/v1/employees/search?name=Alice'
+curl 'http://localhost:8080/api/employees/search?name=Alice'
 
 # Filter by salary range
-curl 'http://localhost:8080/api/v1/employees/filter/salary?minSalary=50000&maxSalary=70000'
+curl 'http://localhost:8080/api/employees/filter/salary?minSalary=50000&maxSalary=70000'
 ```
 
 ## Development
@@ -229,18 +244,8 @@ curl 'http://localhost:8080/api/v1/employees/filter/salary?minSalary=50000&maxSa
 ### Hot Reload
 Spring Boot DevTools is included for hot reload during development.
 
-### Database Console
-Access H2 database console at: `http://localhost:8080/api/h2-console`
-
-```
-JDBC URL: jdbc:h2:mem:testdb
-User: sa
-Password: (leave empty)
-```
-
-## Testing Database Queries
-
-The H2 in-memory database is configured for development and testing. Data persists during the application runtime but is reset on restart.
+### Database Persistence
+The application uses MySQL for persistent storage. Ensure your local MySQL server is running and the database is created before starting the application.
 
 ## Future Enhancements
 
