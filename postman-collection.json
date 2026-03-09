@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "Employee Management System API",
+    "description": "Complete REST API for managing employee information with CRUD, pagination, sorting, filtering, and global exception handling",
+    "version": "1.0.0"
+  },
+  "requests": [
+    {
+      "name": "Create Employee",
+      "method": "POST",
+      "url": "http://localhost:8080/api/v1/employees",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "John Doe",
+        "email": "john.doe@example.com",
+        "department": "IT",
+        "salary": 75000,
+        "designation": "Senior Developer"
+      }
+    },
+    {
+      "name": "Get All Employees with Pagination",
+      "method": "GET",
+      "url": "http://localhost:8080/api/v1/employees?page=0&size=10&sortBy=name&order=asc"
+    },
+    {
+      "name": "Get Employee by ID",
+      "method": "GET",
+      "url": "http://localhost:8080/api/v1/employees/1"
+    },
+    {
+      "name": "Update Employee",
+      "method": "PUT",
+      "url": "http://localhost:8080/api/v1/employees/1",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "John Doe Updated",
+        "email": "john.updated@example.com",
+        "department": "IT Management",
+        "salary": 85000,
+        "designation": "Lead Developer"
+      }
+    },
+    {
+      "name": "Delete Employee",
+      "method": "DELETE",
+      "url": "http://localhost:8080/api/v1/employees/1"
+    },
+    {
+      "name": "Deactivate Employee (Soft Delete)",
+      "method": "PATCH",
+      "url": "http://localhost:8080/api/v1/employees/1/deactivate"
+    },
+    {
+      "name": "Filter Employees by Department",
+      "method": "GET",
+      "url": "http://localhost:8080/api/v1/employees/filter/department?department=IT&page=0&size=10&sortBy=name&order=asc"
+    },
+    {
+      "name": "Filter Employees by Designation",
+      "method": "GET",
+      "url": "http://localhost:8080/api/v1/employees/filter/designation?designation=Manager&page=0&size=10"
+    },
+    {
+      "name": "Search Employees by Name",
+      "method": "GET",
+      "url": "http://localhost:8080/api/v1/employees/search?name=John&page=0&size=10&sortBy=name&order=asc"
+    },
+    {
+      "name": "Filter Employees by Salary Range",
+      "method": "GET",
+      "url": "http://localhost:8080/api/v1/employees/filter/salary?minSalary=50000&maxSalary=80000&page=0&size=10&sortBy=salary&order=desc"
+    },
+    {
+      "name": "Get Active Employees",
+      "method": "GET",
+      "url": "http://localhost:8080/api/v1/employees/active?page=0&size=10&sortBy=name&order=asc"
+    },
+    {
+      "name": "Test Validation Error - Invalid Email",
+      "method": "POST",
+      "url": "http://localhost:8080/api/v1/employees",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Test User",
+        "email": "invalid-email",
+        "department": "IT",
+        "salary": 50000,
+        "designation": "Developer"
+      }
+    },
+    {
+      "name": "Test Duplicate Email Exception",
+      "method": "POST",
+      "url": "http://localhost:8080/api/v1/employees",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Duplicate User",
+        "email": "john.doe@example.com",
+        "department": "IT",
+        "salary": 60000,
+        "designation": "Developer"
+      }
+    }
+  ]
+}
